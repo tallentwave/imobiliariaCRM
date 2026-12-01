@@ -6,6 +6,7 @@ use App\Models\Contact;
 use App\Models\DossierItem;
 use App\Models\Lease;
 use App\Models\LeaseCharge;
+use App\Models\MaintenanceRequest;
 use App\Models\User;
 use App\Notifications\DossierExpiryAlert;
 use App\Notifications\LeaseAlert;
@@ -26,6 +27,7 @@ class ProcessLeaseAlerts extends Command
         $count += $this->checkEndings();
         $count += $this->checkOverdueCharges();
         $count += $this->checkDossierExpirations();
+        $count += $this->checkOverdueMaintenance();
 
         $this->info("Alertas de locação processados: {$count}.");
 
@@ -114,6 +116,23 @@ class ProcessLeaseAlerts extends Command
         }
 
         return $items->count();
+    }
+
+    private function checkOverdueMaintenance(): int
+    {
+        $requests = MaintenanceRequest::whereNull('overdue_alerted_at')
+            ->whereNotIn('status', ['DONE'])
+            ->whereNotNull('sla_due_at')
+            ->whereDate('sla_due_at', '<=', now())
+            ->with('lease.property')
+            ->get();
+
+        foreach ($requests as $request) {
+            $this->notifyTeam($request->lease, 'maintenance_overdue', $request->category);
+            $request->update(['overdue_alerted_at' => now()]);
+        }
+
+        return $requests->count();
     }
 
     private function notifyTeamAndParties(Lease $lease, string $type, ?string $extra = null): void

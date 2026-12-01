@@ -8,9 +8,11 @@ use App\Http\Controllers\Admin\DealController as AdminDealController;
 use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\Admin\ExportController as AdminExportController;
 use App\Http\Controllers\Admin\FeatureController as AdminFeatureController;
+use App\Http\Controllers\Admin\InspectionController as AdminInspectionController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\Admin\LeaseController as AdminLeaseController;
 use App\Http\Controllers\Admin\ListingAgreementController as AdminListingAgreementController;
+use App\Http\Controllers\Admin\MaintenanceRequestController as AdminMaintenanceRequestController;
 use App\Http\Controllers\Admin\OpportunityController as AdminOpportunityController;
 use App\Http\Controllers\Admin\PrivacyRequestController as AdminPrivacyRequestController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\Admin\PropertyDossierController as AdminPropertyDossier
 use App\Http\Controllers\Admin\PropertyImageController as AdminPropertyImageController;
 use App\Http\Controllers\Admin\ProposalController as AdminProposalController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\TenantScreeningController as AdminTenantScreeningController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VisitController as AdminVisitController;
 use App\Http\Controllers\ClientAreaController;
@@ -137,6 +140,19 @@ Route::middleware(['auth', 'role:admin|corretor|financeiro|captador|compliance']
         Route::get('locacoes/{lease}', [AdminLeaseController::class, 'show'])->name('leases.show');
         Route::post('lease-charges/{charge}/pagar', [AdminLeaseController::class, 'markChargePaid'])->name('lease-charges.mark-paid');
         Route::post('owner-payouts/{payout}/pagar', [AdminLeaseController::class, 'markPayoutPaid'])->name('owner-payouts.mark-paid');
+
+        // Vistorias
+        Route::post('locacoes/{lease}/vistorias', [AdminInspectionController::class, 'store'])->name('inspections.store');
+        Route::post('vistorias/{inspection}/realizar', [AdminInspectionController::class, 'perform'])->name('inspections.perform');
+        Route::post('vistorias/{inspection}/itens', [AdminInspectionController::class, 'storeItem'])->name('inspections.items.store');
+        Route::delete('vistoria-itens/{item}', [AdminInspectionController::class, 'destroyItem'])->name('inspection-items.destroy');
+
+        // Manutenção
+        Route::post('locacoes/{lease}/manutencao', [AdminMaintenanceRequestController::class, 'store'])->name('maintenance.store');
+        Route::patch('manutencao/{maintenanceRequest}', [AdminMaintenanceRequestController::class, 'update'])->name('maintenance.update');
+
+        // Análise de inquilino
+        Route::post('deals/{deal}/analise-inquilino', [AdminTenantScreeningController::class, 'store'])->name('tenant-screenings.store');
 
         // Comissões
         Route::get('comissoes', [AdminCommissionController::class, 'index'])->name('commissions.index');

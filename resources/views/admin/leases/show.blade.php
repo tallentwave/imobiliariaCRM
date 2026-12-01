@@ -82,4 +82,121 @@
             @endforelse
         </div>
     </div>
+
+    <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-100 p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-semibold text-slate-800">Vistorias</h2>
+                <form action="{{ route('admin.inspections.store', $lease) }}" method="POST" class="flex items-center gap-2">
+                    @csrf
+                    <select name="type" class="rounded-lg border-slate-200 text-xs">
+                        @foreach(\App\Models\Inspection::TYPES as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button class="rounded-lg bg-slate-800 text-white text-xs font-semibold px-3 py-1.5">+ Nova</button>
+                </form>
+            </div>
+
+            <div class="space-y-4">
+                @forelse($lease->inspections as $inspection)
+                    <div class="rounded-xl bg-slate-50 p-3">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-semibold text-slate-800">{{ $inspection->typeLabel() }}</p>
+                            @if(! $inspection->performed_at)
+                                <form action="{{ route('admin.inspections.perform', $inspection) }}" method="POST">
+                                    @csrf
+                                    <button class="text-xs font-semibold text-brand-700 hover:text-brand-800">Marcar como realizada</button>
+                                </form>
+                            @else
+                                <span class="text-xs text-slate-500">Realizada em {{ $inspection->performed_at->format('d/m/Y') }}</span>
+                            @endif
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Aceite do inquilino: {{ $inspection->tenant_accepted_at?->format('d/m/Y') ?? 'pendente' }} ·
+                            Aceite do proprietário: {{ $inspection->owner_accepted_at?->format('d/m/Y') ?? 'pendente' }}
+                        </p>
+
+                        <div class="mt-2 space-y-1">
+                            @foreach($inspection->items as $item)
+                                <div class="flex items-center justify-between text-xs">
+                                    <span>{{ $item->room }} — {{ $item->item }}: <strong>{{ $item->conditionLabel() }}</strong> {{ $item->notes ? '· '.$item->notes : '' }}</span>
+                                    <form action="{{ route('admin.inspection-items.destroy', $item) }}" method="POST">
+                                        @csrf @method('DELETE')
+                                        <button class="text-red-500 hover:text-red-700">Excluir</button>
+                                    </form>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <form action="{{ route('admin.inspections.items.store', $inspection) }}" method="POST" class="mt-2 grid grid-cols-4 gap-1">
+                            @csrf
+                            <input type="text" name="room" placeholder="Cômodo" required class="rounded-lg border-slate-200 text-xs">
+                            <input type="text" name="item" placeholder="Item" required class="rounded-lg border-slate-200 text-xs">
+                            <select name="condition" class="rounded-lg border-slate-200 text-xs">
+                                @foreach(\App\Models\InspectionItem::CONDITIONS as $value => $label)
+                                    <option value="{{ $value }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <button class="rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">+ item</button>
+                        </form>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-400">Nenhuma vistoria registrada.</p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-100 p-5">
+            <h2 class="font-semibold text-slate-800 mb-4">Manutenção</h2>
+
+            <form action="{{ route('admin.maintenance.store', $lease) }}" method="POST" class="mb-4 space-y-2">
+                @csrf
+                <input type="text" name="category" placeholder="Categoria (ex.: hidráulica)" required class="w-full rounded-lg border-slate-200 text-sm">
+                <textarea name="description" placeholder="Descreva o problema" required class="w-full rounded-lg border-slate-200 text-sm" rows="2"></textarea>
+                <div class="flex items-center gap-2">
+                    <select name="priority" class="rounded-lg border-slate-200 text-sm">
+                        @foreach(\App\Models\MaintenanceRequest::PRIORITIES as $value => $label)
+                            <option value="{{ $value }}" @selected($value === 'MEDIA')>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button class="rounded-lg bg-slate-800 text-white text-xs font-semibold px-3 py-2">Abrir chamado</button>
+                </div>
+            </form>
+
+            <div class="space-y-3">
+                @forelse($lease->maintenanceRequests as $request)
+                    <div class="rounded-xl bg-slate-50 p-3">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-semibold text-slate-800">{{ $request->category }}</p>
+                            <span class="text-xs font-semibold rounded-full px-2 py-0.5 {{ match($request->status) { 'DONE' => 'bg-emerald-100 text-emerald-700', 'IN_PROGRESS' => 'bg-amber-100 text-amber-700', default => 'bg-slate-200 text-slate-600' } }}">
+                                {{ $request->statusLabel() }}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">{{ $request->description }}</p>
+                        <p class="text-xs text-slate-400 mt-1">Prioridade {{ $request->priorityLabel() }} · prazo {{ $request->sla_due_at?->format('d/m/Y') }}</p>
+
+                        <form action="{{ route('admin.maintenance.update', $request) }}" method="POST" class="mt-2 grid grid-cols-4 gap-1">
+                            @csrf @method('PATCH')
+                            <select name="status" class="rounded-lg border-slate-200 text-xs">
+                                @foreach(\App\Models\MaintenanceRequest::STATUSES as $value => $label)
+                                    <option value="{{ $value }}" @selected($request->status === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <input type="number" step="0.01" name="cost" value="{{ $request->cost }}" placeholder="Custo R$" class="rounded-lg border-slate-200 text-xs">
+                            <select name="payer" class="rounded-lg border-slate-200 text-xs">
+                                <option value="">Quem paga?</option>
+                                @foreach(\App\Models\MaintenanceRequest::PAYERS as $value => $label)
+                                    <option value="{{ $value }}" @selected($request->payer === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <button class="rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Salvar</button>
+                        </form>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-400">Nenhum chamado de manutenção.</p>
+                @endforelse
+            </div>
+        </div>
+    </div>
 </x-admin-layout>

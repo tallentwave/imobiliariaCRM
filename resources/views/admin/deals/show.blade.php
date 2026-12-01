@@ -21,7 +21,7 @@
 
     <div x-data="{ tab: 'resumo' }" class="mt-6">
         <div class="flex flex-wrap gap-1 border-b border-slate-200">
-            @foreach(['resumo' => 'Resumo', 'partes' => 'Partes', 'imovel' => 'Imóvel', 'documentos' => 'Documentos', 'checklist' => 'Checklist', 'comissoes' => 'Comissões'] as $key => $label)
+            @foreach((($deal->property?->purpose === 'aluguel') ? ['resumo' => 'Resumo', 'partes' => 'Partes', 'imovel' => 'Imóvel', 'inquilino' => 'Análise do inquilino', 'documentos' => 'Documentos', 'checklist' => 'Checklist', 'comissoes' => 'Comissões'] : ['resumo' => 'Resumo', 'partes' => 'Partes', 'imovel' => 'Imóvel', 'documentos' => 'Documentos', 'checklist' => 'Checklist', 'comissoes' => 'Comissões']) as $key => $label)
                 <button @click="tab = '{{ $key }}'" :class="tab === '{{ $key }}' ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-500'" class="px-4 py-2 text-sm font-semibold border-b-2 -mb-px">
                     {{ $label }}
                 </button>
@@ -57,6 +57,35 @@
             @else
                 <p class="text-sm text-slate-400">Imóvel removido.</p>
             @endif
+        </div>
+
+        @if($deal->property?->purpose === 'aluguel')
+            @php($screening = \App\Models\TenantScreening::where('contact_id', $deal->buyer_contact_id)->where('property_id', $deal->property_id)->first())
+            <div x-show="tab === 'inquilino'" x-cloak class="mt-6 bg-white rounded-2xl border border-slate-100 p-5">
+                @if($screening)
+                    <p class="text-sm font-semibold text-slate-800">Status: {{ $screening->statusLabel() }}</p>
+                    <p class="text-sm text-slate-600 mt-1">Renda declarada: R$ {{ number_format($screening->declared_income ?? 0, 2, ',', '.') }}</p>
+                    <p class="text-sm text-slate-600">Resultado de crédito: {{ $screening->credit_result ?? '—' }}</p>
+                    @if($screening->lawsuits_notes)
+                        <p class="text-sm text-slate-600">Processos/observações: {{ $screening->lawsuits_notes }}</p>
+                    @endif
+                    <p class="text-sm font-semibold mt-2 {{ $screening->owner_decision === 'APPROVED' ? 'text-emerald-700' : ($screening->owner_decision === 'REJECTED' ? 'text-red-600' : 'text-amber-600') }}">
+                        Decisão do proprietário: {{ $screening->ownerDecisionLabel() ?? 'aguardando' }}
+                    </p>
+                @else
+                    <p class="text-sm text-slate-400 mb-4">Nenhuma análise registrada ainda.</p>
+                @endif
+
+                <form action="{{ route('admin.tenant-screenings.store', $deal) }}" method="POST" class="mt-4 space-y-2">
+                    @csrf
+                    <input type="number" step="0.01" name="declared_income" placeholder="Renda declarada (R$)" value="{{ $screening->declared_income ?? '' }}" class="w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" name="credit_result" placeholder="Resultado da consulta de crédito" value="{{ $screening->credit_result ?? '' }}" class="w-full rounded-lg border-slate-200 text-sm">
+                    <textarea name="lawsuits_notes" placeholder="Processos/observações" class="w-full rounded-lg border-slate-200 text-sm" rows="2">{{ $screening->lawsuits_notes ?? '' }}</textarea>
+                    <button class="rounded-lg bg-slate-800 text-white text-sm font-semibold px-4 py-2">Registrar análise</button>
+                </form>
+                <p class="text-[11px] text-slate-400 mt-2">O proprietário aprova ou recusa pelo portal dele depois que a análise for registrada aqui.</p>
+            </div>
+        @endif
         </div>
 
         <div x-show="tab === 'documentos'" x-cloak class="mt-6 bg-white rounded-2xl border border-slate-100 p-5">

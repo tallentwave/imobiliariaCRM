@@ -162,6 +162,16 @@ class Property extends Model
         return $this->hasOne(PropertyDossier::class);
     }
 
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(Inspection::class);
+    }
+
+    public function tenantScreenings(): HasMany
+    {
+        return $this->hasMany(TenantScreening::class);
+    }
+
     public function isVerified(): bool
     {
         return $this->verified_until && $this->verified_until->toDateString() >= now()->toDateString();

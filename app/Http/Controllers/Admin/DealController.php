@@ -9,6 +9,7 @@ use App\Models\CommissionSplit;
 use App\Models\Deal;
 use App\Models\DealChecklist;
 use App\Models\DealParty;
+use App\Models\Inspection;
 use App\Models\Proposal;
 use App\Services\LeaseService;
 use Illuminate\Http\Request;
@@ -93,7 +94,13 @@ class DealController extends Controller
             $deal->property->update(['status' => $deal->property->purpose === 'aluguel' ? 'alugado' : 'vendido']);
 
             if ($deal->property->purpose === 'aluguel' && ! $deal->lease()->exists()) {
-                $this->leaseService->createFromDeal($deal->fresh());
+                $lease = $this->leaseService->createFromDeal($deal->fresh());
+
+                Inspection::create([
+                    'property_id' => $lease->property_id,
+                    'lease_id' => $lease->id,
+                    'type' => 'ENTRY',
+                ]);
             }
         }
 

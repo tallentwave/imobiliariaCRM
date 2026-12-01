@@ -12,7 +12,7 @@ class LeaseAlert extends Notification
     use Queueable;
 
     /**
-     * @param  'adjustment'|'guarantee'|'ending'|'overdue'  $type
+     * @param  'adjustment'|'guarantee'|'ending'|'overdue'|'maintenance_overdue'  $type
      */
     public function __construct(public Lease $lease, public string $type, public ?string $extra = null) {}
 
@@ -49,6 +49,12 @@ class LeaseAlert extends Notification
                 ->greeting('Aluguel em atraso')
                 ->line("A cobrança de {$this->extra} do imóvel \"{$property}\" está em atraso desde ontem.")
                 ->line('Entre em contato com o inquilino o quanto antes.'),
+
+            'maintenance_overdue' => (new MailMessage)
+                ->subject("Chamado de manutenção fora do prazo — \"{$property}\"")
+                ->greeting('Chamado de manutenção atrasado')
+                ->line("O chamado de manutenção \"{$this->extra}\" do imóvel \"{$property}\" passou do prazo combinado.")
+                ->line('Verifique o andamento com o responsável.'),
         };
     }
 }

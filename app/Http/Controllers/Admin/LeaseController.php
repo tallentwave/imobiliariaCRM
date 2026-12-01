@@ -30,7 +30,7 @@ class LeaseController extends Controller
     {
         $this->authorizeAccess();
 
-        $lease->load(['property.owners', 'tenantContact', 'charges.payouts.ownerContact']);
+        $lease->load(['property.owners', 'tenantContact', 'charges.payouts.ownerContact', 'inspections.items', 'maintenanceRequests']);
 
         return view('admin.leases.show', compact('lease'));
     }
