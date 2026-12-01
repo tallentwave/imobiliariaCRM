@@ -82,6 +82,11 @@ class RoleSeeder extends Seeder
 
         Role::firstOrCreate(['name' => 'cliente']);
 
+        // Proprietário e inquilino não acessam o painel admin — só o portal deles,
+        // liberado por role (middleware), sem permissões Spatie, igual ao cliente.
+        Role::firstOrCreate(['name' => 'proprietario']);
+        Role::firstOrCreate(['name' => 'inquilino']);
+
         $adminUser = User::firstOrCreate(
             ['email' => 'admin@novaimoveis.com.br'],
             [

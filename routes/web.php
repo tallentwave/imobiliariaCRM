@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\OpportunityController as AdminOpportunityControll
 use App\Http\Controllers\Admin\PrivacyRequestController as AdminPrivacyRequestController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\PropertyDossierController as AdminPropertyDossierController;
+use App\Http\Controllers\Admin\PortalInviteController as AdminPortalInviteController;
 use App\Http\Controllers\Admin\PropertyImageController as AdminPropertyImageController;
 use App\Http\Controllers\Admin\ProposalController as AdminProposalController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
@@ -27,7 +28,9 @@ use App\Http\Controllers\ClientAreaController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\OwnerPortalController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\TenantPortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\SavedSearchController;
@@ -57,9 +60,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         $user = Auth::user();
 
-        return $user->isStaff()
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('minha-conta');
+        return match (true) {
+            $user->isStaff() => redirect()->route('admin.dashboard'),
+            $user->hasRole('proprietario') => redirect()->route('proprietario.dashboard'),
+            $user->hasRole('inquilino') => redirect()->route('inquilino.dashboard'),
+            default => redirect()->route('minha-conta'),
+        };
     })->name('dashboard');
 
     Route::get('/minha-conta', [ClientAreaController::class, 'index'])->name('minha-conta');
@@ -70,6 +76,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Portal do proprietário
+    Route::middleware('role:proprietario')->prefix('proprietario')->name('proprietario.')->group(function () {
+        Route::get('/', [OwnerPortalController::class, 'index'])->name('dashboard');
+        Route::post('vistorias/{inspection}/aceitar', [OwnerPortalController::class, 'acceptInspection'])->name('inspections.accept');
+        Route::post('analises/{screening}/decidir', [OwnerPortalController::class, 'decideScreening'])->name('screenings.decide');
+        Route::post('manutencao/{maintenanceRequest}/aprovar', [OwnerPortalController::class, 'approveMaintenance'])->name('maintenance.approve');
+        Route::get('extrato/{month}', [OwnerPortalController::class, 'statement'])->name('statement');
+        Route::get('informe-anual/{year}', [OwnerPortalController::class, 'annualReport'])->name('annual-report');
+    });
+
+    // Portal do inquilino
+    Route::middleware('role:inquilino')->prefix('inquilino')->name('inquilino.')->group(function () {
+        Route::get('/', [TenantPortalController::class, 'index'])->name('dashboard');
+        Route::get('contrato/{lease}', [TenantPortalController::class, 'contractPdf'])->name('contract-pdf');
+        Route::post('vistorias/{inspection}/aceitar', [TenantPortalController::class, 'acceptInspection'])->name('inspections.accept');
+        Route::post('manutencao', [TenantPortalController::class, 'storeMaintenance'])->name('maintenance.store');
+    });
 });
 
 /*
@@ -89,6 +113,7 @@ Route::middleware(['auth', 'role:admin|corretor|financeiro|captador|compliance']
         Route::get('contacts/{contact}', [AdminContactController::class, 'show'])->name('contacts.show');
         Route::get('contacts/{contact}/edit', [AdminContactController::class, 'edit'])->name('contacts.edit');
         Route::put('contacts/{contact}', [AdminContactController::class, 'update'])->name('contacts.update');
+        Route::post('contacts/{contact}/convidar-portal', [AdminPortalInviteController::class, 'store'])->name('contacts.invite-portal');
 
         // Imóveis
         Route::resource('properties', AdminPropertyController::class)->except(['show']);

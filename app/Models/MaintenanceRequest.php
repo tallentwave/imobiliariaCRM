@@ -12,6 +12,7 @@ class MaintenanceRequest extends Model
     protected $casts = [
         'sla_due_at' => 'datetime',
         'resolved_at' => 'datetime',
+        'owner_approved_at' => 'datetime',
     ];
 
     public const PRIORITIES = [

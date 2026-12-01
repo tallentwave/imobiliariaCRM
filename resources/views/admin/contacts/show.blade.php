@@ -79,6 +79,27 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-100 p-6">
+                <h2 class="font-semibold text-slate-800 mb-3">Acesso ao portal</h2>
+                @if($contact->user)
+                    <p class="text-sm text-slate-600">
+                        Já tem acesso como <strong>{{ $contact->user->roles->first()?->name === 'proprietario' ? 'proprietário' : ($contact->user->roles->first()?->name === 'inquilino' ? 'inquilino' : $contact->user->roles->first()?->name) }}</strong>
+                        ({{ $contact->user->email }}).
+                    </p>
+                @else
+                    <form action="{{ route('admin.contacts.invite-portal', $contact) }}" method="POST" class="flex items-center gap-2">
+                        @csrf
+                        <select name="role" class="rounded-lg border-slate-200 text-sm" required>
+                            <option value="">Convidar como…</option>
+                            <option value="proprietario">Proprietário</option>
+                            <option value="inquilino">Inquilino</option>
+                        </select>
+                        <button class="rounded-lg bg-slate-800 text-white text-xs font-semibold px-3 py-2 hover:bg-slate-900 whitespace-nowrap">Enviar convite</button>
+                    </form>
+                    <p class="text-[11px] text-slate-400 mt-1">Precisa de e-mail cadastrado. A pessoa recebe um link para criar a própria senha.</p>
+                @endif
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-100 p-6">
                 <h2 class="font-semibold text-slate-800 mb-3">Consentimentos (LGPD)</h2>
                 @forelse($contact->consents as $consent)
                     <div class="flex items-center justify-between text-sm py-1">
