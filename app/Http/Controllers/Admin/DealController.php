@@ -10,11 +10,14 @@ use App\Models\Deal;
 use App\Models\DealChecklist;
 use App\Models\DealParty;
 use App\Models\Proposal;
+use App\Services\LeaseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DealController extends Controller
 {
+    public function __construct(private LeaseService $leaseService) {}
+
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -88,6 +91,10 @@ class DealController extends Controller
             $this->generateCommission($deal);
             $deal->opportunity?->update(['status' => 'WON', 'closed_at' => now()]);
             $deal->property->update(['status' => $deal->property->purpose === 'aluguel' ? 'alugado' : 'vendido']);
+
+            if ($deal->property->purpose === 'aluguel' && ! $deal->lease()->exists()) {
+                $this->leaseService->createFromDeal($deal->fresh());
+            }
         }
 
         return back()->with('success', 'Status do negócio atualizado.');

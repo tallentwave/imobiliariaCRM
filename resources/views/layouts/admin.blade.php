@@ -83,6 +83,10 @@
                 @endif
 
                 @if($user->hasRole('admin') || $user->hasRole('financeiro'))
+                    <a href="{{ route('admin.leases.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 {{ request()->routeIs('admin.leases.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <x-admin.nav-icon name="leases" /> Locações
+                    </a>
+
                     <a href="{{ route('admin.commissions.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 {{ request()->routeIs('admin.commissions.*') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
                         <x-admin.nav-icon name="commissions" /> Comissões
                     </a>

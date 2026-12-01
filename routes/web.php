@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\Admin\ExportController as AdminExportController;
 use App\Http\Controllers\Admin\FeatureController as AdminFeatureController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
+use App\Http\Controllers\Admin\LeaseController as AdminLeaseController;
 use App\Http\Controllers\Admin\ListingAgreementController as AdminListingAgreementController;
 use App\Http\Controllers\Admin\OpportunityController as AdminOpportunityController;
 use App\Http\Controllers\Admin\PrivacyRequestController as AdminPrivacyRequestController;
@@ -130,6 +131,12 @@ Route::middleware(['auth', 'role:admin|corretor|financeiro|captador|compliance']
 
         // Visitas
         Route::resource('visits', AdminVisitController::class)->except(['show']);
+
+        // Locações (núcleo da administração de aluguéis)
+        Route::get('locacoes', [AdminLeaseController::class, 'index'])->name('leases.index');
+        Route::get('locacoes/{lease}', [AdminLeaseController::class, 'show'])->name('leases.show');
+        Route::post('lease-charges/{charge}/pagar', [AdminLeaseController::class, 'markChargePaid'])->name('lease-charges.mark-paid');
+        Route::post('owner-payouts/{payout}/pagar', [AdminLeaseController::class, 'markPayoutPaid'])->name('owner-payouts.mark-paid');
 
         // Comissões
         Route::get('comissoes', [AdminCommissionController::class, 'index'])->name('commissions.index');

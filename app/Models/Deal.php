@@ -105,6 +105,11 @@ class Deal extends Model
         return $this->hasMany(CommissionEvent::class);
     }
 
+    public function lease(): HasMany
+    {
+        return $this->hasMany(Lease::class);
+    }
+
     public function documents()
     {
         return $this->morphMany(Document::class, 'documentable');

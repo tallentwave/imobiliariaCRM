@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 Schedule::command('app:notify-saved-searches')->dailyAt('08:00');
 Schedule::command('app:process-lead-sla')->everyMinute()->withoutOverlapping();
+Schedule::command('locacao:gerar-cobrancas')->dailyAt('02:00')->withoutOverlapping();
+Schedule::command('locacao:alertas')->dailyAt('08:30')->withoutOverlapping();
