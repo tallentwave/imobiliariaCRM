@@ -121,7 +121,7 @@
                                     <p class="text-xs text-slate-500">{{ $visit->scheduled_at->translatedFormat('d/m/Y \à\s H:i') }} · com {{ $visit->agent?->name ?? 'a definir' }}</p>
                                 </div>
                                 <span class="text-xs font-semibold rounded-full px-3 py-1 whitespace-nowrap
-                                    {{ $visit->status === 'agendada' ? 'bg-amber-50 text-amber-700' : ($visit->status === 'realizada' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500') }}">
+                                    {{ $visit->status === 'solicitada' ? 'bg-violet-50 text-violet-700' : ($visit->status === 'agendada' ? 'bg-amber-50 text-amber-700' : ($visit->status === 'realizada' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500')) }}">
                                     {{ ucfirst($visit->status) }}
                                 </span>
                             </div>

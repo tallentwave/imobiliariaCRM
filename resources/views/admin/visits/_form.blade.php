@@ -33,7 +33,7 @@
     <div>
         <label class="text-xs font-semibold text-slate-500">Status</label>
         <select name="status" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
-            @foreach(['agendada' => 'Agendada', 'realizada' => 'Realizada', 'cancelada' => 'Cancelada'] as $value => $label)
+            @foreach(['solicitada' => 'Solicitada (aguardando confirmação)', 'agendada' => 'Agendada', 'realizada' => 'Realizada', 'cancelada' => 'Cancelada'] as $value => $label)
                 <option value="{{ $value }}" @selected(old('status', $visit->status ?? 'agendada') === $value)>{{ $label }}</option>
             @endforeach
         </select>

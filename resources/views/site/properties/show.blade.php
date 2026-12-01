@@ -148,6 +148,23 @@
                             Quero mais informações
                         </button>
                     </form>
+
+                    <div x-data="{ open: false }" class="mt-3">
+                        <button @click="open = ! open" type="button" class="w-full flex items-center justify-center gap-2 rounded-lg border border-brand-200 text-brand-700 font-semibold py-2.5 hover:bg-brand-50 transition">
+                            Agendar visita
+                        </button>
+                        <form x-show="open" x-cloak action="{{ route('visits.schedule', $property) }}" method="POST" class="mt-3 space-y-3">
+                            @csrf
+                            <input type="text" name="name" required placeholder="Seu nome" value="{{ old('name', auth()->user()->name ?? '') }}" class="w-full rounded-lg border-slate-200 text-sm">
+                            <input type="text" name="phone" required placeholder="Telefone / WhatsApp" value="{{ old('phone') }}" class="w-full rounded-lg border-slate-200 text-sm">
+                            <input type="email" name="email" placeholder="E-mail (opcional)" value="{{ old('email', auth()->user()->email ?? '') }}" class="w-full rounded-lg border-slate-200 text-sm">
+                            <input type="datetime-local" name="scheduled_at" required class="w-full rounded-lg border-slate-200 text-sm">
+                            <button type="submit" class="w-full rounded-lg bg-brand-50 text-brand-700 font-semibold py-2.5 hover:bg-brand-100 transition">
+                                Solicitar horário
+                            </button>
+                            <p class="text-xs text-slate-400">Sua visita fica sujeita à confirmação da nossa equipe.</p>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

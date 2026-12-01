@@ -49,6 +49,7 @@ Route::get('/imoveis/{property}', [PropertyController::class, 'show'])->name('im
 Route::get('/sobre', [PageController::class, 'about'])->name('sobre');
 Route::get('/contato', [PageController::class, 'contact'])->name('contato');
 Route::post('/contato', [LeadController::class, 'store'])->name('leads.store');
+Route::post('/imoveis/{property}/agendar-visita', [LeadController::class, 'scheduleVisit'])->name('visits.schedule');
 
 /*
 |--------------------------------------------------------------------------

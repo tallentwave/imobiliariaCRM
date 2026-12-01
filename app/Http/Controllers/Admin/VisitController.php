@@ -72,7 +72,7 @@ class VisitController extends Controller
             'agent_id' => ['nullable', 'exists:users,id'],
             'lead_id' => ['nullable', 'exists:leads,id'],
             'scheduled_at' => ['required', 'date'],
-            'status' => ['required', 'in:agendada,realizada,cancelada'],
+            'status' => ['required', 'in:solicitada,agendada,realizada,cancelada'],
             'notes' => ['nullable', 'string'],
         ]);
     }
