@@ -23,7 +23,7 @@ class LeadController extends Controller
         $this->authorize('view', $lead);
 
         $lead->load(['contact', 'property', 'agent', 'assignedTeam', 'visits', 'documents', 'opportunities']);
-        $agents = User::role('corretor')->get();
+        $agents = User::role(['corretor', 'captador'])->get();
 
         return view('admin.leads.show', compact('lead', 'agents'));
     }

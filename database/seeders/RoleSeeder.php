@@ -69,6 +69,9 @@ class RoleSeeder extends Seeder
             'properties.view', 'properties.manage',
             'listings.view', 'listings.manage',
             'contacts.view', 'contacts.manage',
+            // Recebe prioridade nos leads do imóvel que captou (LeadAssignmentService)
+            // e precisa conseguir ver/atender esses leads no painel.
+            'leads.view', 'leads.manage',
         ]);
 
         $financeiro = Role::firstOrCreate(['name' => 'financeiro']);

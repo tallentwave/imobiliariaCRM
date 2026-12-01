@@ -43,17 +43,17 @@ class Lead extends Model
     public const LOST_STAGES = ['LOST', 'SPAM', 'DUPLICATE', 'INVALID'];
 
     public const SLA_MINUTES = [
-        'T+3' => 3,
-        'T+5' => 5,
         'T+10' => 10,
-        'T+15' => 15,
+        'T+20' => 20,
+        'T+25' => 25,
+        'T+30' => 30,
     ];
 
     protected static function booted(): void
     {
         static::creating(function (Lead $lead) {
             if (! $lead->sla_due_at) {
-                $lead->sla_due_at = now()->addMinutes(15);
+                $lead->sla_due_at = now()->addMinutes(30);
             }
 
             if (in_array($lead->stage, self::LOST_STAGES) && ! $lead->lost_reason) {

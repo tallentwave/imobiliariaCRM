@@ -9,15 +9,27 @@ use Illuminate\Support\Carbon;
 class LeadAssignmentService
 {
     /**
-     * Decide qual corretor deve receber um novo lead.
+     * Decide quem deve receber um novo lead.
      *
      * Ordem de prioridade:
-     * 1. Corretor responsável pelo imóvel de origem (se houver e estiver ativo).
-     * 2. Corretor ativo com menos leads recebidos nas últimas 24h (balanceamento de carga).
-     * 3. Round-robin simples entre corretores ativos, se houver empate.
+     * 1. Captador do imóvel (contrato de captação ativo) — tem 30 minutos para
+     *    iniciar o atendimento antes de o lead ser redistribuído (ProcessLeadSla).
+     * 2. Corretor responsável pelo imóvel de origem (se houver e estiver ativo).
+     * 3. Corretor ativo com menos leads recebidos nas últimas 24h (balanceamento de carga).
+     * 4. Round-robin simples entre corretores ativos, se houver empate.
      */
     public function pickAgent(?Property $property = null): ?User
     {
+        $captorUserId = $property?->activeListingAgreement()?->captor_user_id;
+
+        if ($captorUserId) {
+            $captor = User::where('id', $captorUserId)->where('active', true)->first();
+
+            if ($captor) {
+                return $captor;
+            }
+        }
+
         if ($property?->agent_id) {
             $propertyAgent = User::role('corretor')->where('id', $property->agent_id)->where('active', true)->first();
 

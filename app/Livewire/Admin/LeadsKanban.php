@@ -30,7 +30,7 @@ class LeadsKanban extends Component
 
     public function getAgentsProperty()
     {
-        return User::role('corretor')->orderBy('name')->get();
+        return User::role(['corretor', 'captador'])->orderBy('name')->get();
     }
 
     public function moveLead(int $leadId, string $stage): void

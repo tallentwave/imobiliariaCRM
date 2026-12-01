@@ -13,7 +13,7 @@ class ProcessLeadSla extends Command
 {
     protected $signature = 'app:process-lead-sla';
 
-    protected $description = 'Processa marcos de SLA dos leads em aberto: lembrete (T+3/T+5), escalonamento (T+10) e redistribuição (T+15)';
+    protected $description = 'Processa marcos de SLA dos leads em aberto: lembrete (T+10/T+20), escalonamento (T+25) e redistribuição (T+30)';
 
     public function handle(LeadAssignmentService $assignmentService): int
     {
@@ -34,9 +34,9 @@ class ProcessLeadSla extends Command
                 }
 
                 match ($milestone) {
-                    'T+3', 'T+5' => $this->remindAgent($lead),
-                    'T+10' => $this->escalate($lead),
-                    'T+15' => $this->redistribute($lead, $assignmentService),
+                    'T+10', 'T+20' => $this->remindAgent($lead),
+                    'T+25' => $this->escalate($lead),
+                    'T+30' => $this->redistribute($lead, $assignmentService),
                     default => null,
                 };
 
@@ -72,7 +72,7 @@ class ProcessLeadSla extends Command
             $this->notifySafely($leader, new LeadSlaAlert($lead, 'escalation'), $lead);
         }
 
-        AuditLogger::log('lead.sla_escalated', $lead, 'stage', null, $lead->stage, 'Sem primeira resposta em 10 minutos');
+        AuditLogger::log('lead.sla_escalated', $lead, 'stage', null, $lead->stage, 'Sem primeira resposta em 25 minutos');
     }
 
     private function redistribute(Lead $lead, LeadAssignmentService $assignmentService): void
@@ -90,7 +90,7 @@ class ProcessLeadSla extends Command
             'redistributed_at' => now(),
         ]);
 
-        AuditLogger::log('lead.auto_redistributed', $lead, 'agent_id', $oldAgentId, $newAgent->id, 'Sem primeira resposta em 15 minutos (SLA)');
+        AuditLogger::log('lead.auto_redistributed', $lead, 'agent_id', $oldAgentId, $newAgent->id, 'Sem primeira resposta em 30 minutos (SLA)');
 
         $this->notifySafely($newAgent, new LeadSlaAlert($lead, 'redistributed'), $lead);
     }
