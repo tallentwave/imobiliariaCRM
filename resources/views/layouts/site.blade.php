@@ -25,7 +25,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="font-sans antialiased bg-white text-slate-800">
+<body class="font-sans antialiased text-slate-800 bg-gradient-to-br from-brand-100 via-slate-50 to-brand-50 bg-fixed">
 
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
