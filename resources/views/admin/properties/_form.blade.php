@@ -117,7 +117,7 @@
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-slate-500">Número</label>
-                    <input type="text" name="number" value="{{ old('number', $property->number ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" id="property-number" name="number" value="{{ old('number', $property->number ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-4">
@@ -133,14 +133,15 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="text-xs font-semibold text-slate-500">Latitude</label>
-                    <input type="text" name="latitude" value="{{ old('latitude', $property->latitude ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" id="property-latitude" name="latitude" value="{{ old('latitude', $property->latitude ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-slate-500">Longitude</label>
-                    <input type="text" name="longitude" value="{{ old('longitude', $property->longitude ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" id="property-longitude" name="longitude" value="{{ old('longitude', $property->longitude ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
                 </div>
             </div>
-            <p class="text-xs text-slate-400">Dica: copie a latitude/longitude do Google Maps ou OpenStreetMap ao clicar com o botão direito no local do imóvel.</p>
+            <p id="property-geocode-status" class="text-[11px] text-slate-400"></p>
+            <p class="text-xs text-slate-400">Preenchida automaticamente a partir do endereço (OpenStreetMap) — ajuste manualmente se precisar de mais precisão, ou copie do Google Maps clicando com o botão direito no local exato.</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-100 p-5 space-y-4">
@@ -215,12 +216,53 @@
 
         const statusEl = document.getElementById('property-cep-status');
         const addressInput = document.getElementById('property-address');
+        const numberInput = document.getElementById('property-number');
         const neighborhoodInput = document.getElementById('property-neighborhood');
         const cityInput = document.getElementById('property-city');
         const stateInput = document.getElementById('property-state');
+        const geocodeStatusEl = document.getElementById('property-geocode-status');
+        const latitudeInput = document.getElementById('property-latitude');
+        const longitudeInput = document.getElementById('property-longitude');
 
         function setStatus(message) {
             if (statusEl) statusEl.textContent = message;
+        }
+
+        function setGeocodeStatus(message) {
+            if (geocodeStatusEl) geocodeStatusEl.textContent = message;
+        }
+
+        async function geocodeAddress() {
+            if (! latitudeInput || ! longitudeInput) return;
+            if (! addressInput?.value || ! cityInput?.value) return;
+
+            const parts = [
+                [addressInput.value, numberInput?.value].filter(Boolean).join(', '),
+                neighborhoodInput?.value,
+                cityInput.value,
+                stateInput?.value,
+                'Brasil',
+            ].filter(Boolean);
+            const query = parts.join(', ');
+
+            setGeocodeStatus('Localizando coordenadas no mapa...');
+
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(query)}`;
+                const response = await fetch(url);
+                const results = await response.json();
+
+                if (! results.length) {
+                    setGeocodeStatus('Não encontramos coordenadas exatas para esse endereço — preencha manualmente se precisar.');
+                    return;
+                }
+
+                latitudeInput.value = parseFloat(results[0].lat).toFixed(7);
+                longitudeInput.value = parseFloat(results[0].lon).toFixed(7);
+                setGeocodeStatus('Latitude/longitude preenchidas a partir do endereço.');
+            } catch (e) {
+                setGeocodeStatus('Não foi possível buscar as coordenadas agora (verifique sua conexão).');
+            }
         }
 
         async function lookupCep(rawCep) {
@@ -244,6 +286,8 @@
                 if (stateInput) stateInput.value = data.uf || stateInput.value;
 
                 setStatus('Endereço preenchido automaticamente — confira o número.');
+
+                geocodeAddress();
             } catch (e) {
                 setStatus('Não foi possível buscar o CEP agora (verifique sua conexão).');
             }
@@ -263,6 +307,13 @@
         zipcodeInput.addEventListener('blur', function () {
             lookupCep(this.value);
         });
+
+        // Refina a coordenada incluindo o número assim que o usuário sair do campo.
+        if (numberInput) {
+            numberInput.addEventListener('blur', function () {
+                if (this.value) geocodeAddress();
+            });
+        }
     })();
 </script>
 @endpush
