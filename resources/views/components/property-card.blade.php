@@ -19,6 +19,12 @@
             @if($property->featured)
                 <span class="rounded-full bg-accent-500 px-3 py-1 text-xs font-semibold text-white shadow">Destaque</span>
             @endif
+            @if($property->isVerified())
+                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor"><path fill-rule="evenodd" d="M12 2.25c.3 0 .58.12.8.33l1.9 1.83 2.6-.4a1.13 1.13 0 0 1 1.26.82l.73 2.53 2.53.73c.5.14.85.6.82 1.26l-.4 2.6 1.83 1.9c.43.45.43 1.15 0 1.6l-1.83 1.9.4 2.6a1.13 1.13 0 0 1-.82 1.26l-2.53.73-.73 2.53a1.13 1.13 0 0 1-1.26.82l-2.6-.4-1.9 1.83a1.13 1.13 0 0 1-1.6 0l-1.9-1.83-2.6.4a1.13 1.13 0 0 1-1.26-.82l-.73-2.53-2.53-.73a1.13 1.13 0 0 1-.82-1.26l.4-2.6-1.83-1.9a1.13 1.13 0 0 1 0-1.6l1.83-1.9-.4-2.6c-.07-.65.3-1.12.82-1.26l2.53-.73.73-2.53c.14-.5.6-.85 1.26-.82l2.6.4 1.9-1.83c.22-.21.5-.33.8-.33Zm3.7 7.46a.9.9 0 0 0-1.27-.06L11 13.2l-1.43-1.3a.9.9 0 1 0-1.21 1.33l2.05 1.87c.35.32.9.3 1.22-.04l4.13-4.37a.9.9 0 0 0-.06-1.27Z" clip-rule="evenodd"/></svg>
+                    Verificado
+                </span>
+            @endif
         </div>
 
         @auth

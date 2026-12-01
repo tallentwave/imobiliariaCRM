@@ -60,6 +60,12 @@
                     <option value="{{ $key }}" @selected(old('status', $agreement->status ?? 'PROSPECT') === $key)>{{ $label }}</option>
                 @endforeach
             </select>
+            @if(isset($agreement))
+                <p class="text-[11px] text-slate-400 mt-1">
+                    Para ficar "Ativo", o imóvel precisa do
+                    <a href="{{ route('admin.properties.dossier.show', $agreement->property) }}" class="text-brand-700 font-semibold hover:text-brand-800">Dossiê de Segurança aprovado e dentro da validade</a>.
+                </p>
+            @endif
         </div>
     </div>
 

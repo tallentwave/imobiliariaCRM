@@ -25,6 +25,7 @@
                     <th class="px-4 py-3 text-left">Corretor</th>
                     <th class="px-4 py-3 text-left">Preço</th>
                     <th class="px-4 py-3 text-left">Status</th>
+                    <th class="px-4 py-3 text-left">Dossiê</th>
                     <th class="px-4 py-3 text-left">Visualizações</th>
                     <th class="px-4 py-3"></th>
                 </tr>
@@ -54,6 +55,17 @@
                                 } }}">
                                 {{ $property->statusLabel() }}
                             </span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <a href="{{ route('admin.properties.dossier.show', $property) }}" class="text-xs font-semibold rounded-full px-2.5 py-1 inline-block
+                                {{ match($property->dossier?->status) {
+                                    'APPROVED' => $property->isVerified() ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700',
+                                    'REJECTED' => 'bg-red-50 text-red-700',
+                                    'IN_REVIEW' => 'bg-amber-50 text-amber-700',
+                                    default => 'bg-slate-100 text-slate-500',
+                                } }}">
+                                {{ $property->isVerified() ? 'Verificado' : ($property->dossier?->statusLabel() ?? 'Pendente') }}
+                            </a>
                         </td>
                         <td class="px-4 py-3 text-slate-600">{{ $property->views_count }}</td>
                         <td class="px-4 py-3 text-right space-x-2">

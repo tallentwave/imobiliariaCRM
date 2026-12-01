@@ -32,7 +32,7 @@ class PropertyController extends Controller
             ->when(! $user->hasRole('admin') && ! $user->hasRole('financeiro') && ! $user->hasRole('captador'), fn ($q) => $q->where('agent_id', $user->id))
             ->when($request->status, fn ($q, $v) => $q->where('status', $v))
             ->when($request->q, fn ($q, $v) => $q->where('title', 'like', "%{$v}%"))
-            ->with(['agent', 'images'])
+            ->with(['agent', 'images', 'dossier'])
             ->latest()
             ->paginate(15)
             ->withQueryString();

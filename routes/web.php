@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ListingAgreementController as AdminListingAgreeme
 use App\Http\Controllers\Admin\OpportunityController as AdminOpportunityController;
 use App\Http\Controllers\Admin\PrivacyRequestController as AdminPrivacyRequestController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
+use App\Http\Controllers\Admin\PropertyDossierController as AdminPropertyDossierController;
 use App\Http\Controllers\Admin\PropertyImageController as AdminPropertyImageController;
 use App\Http\Controllers\Admin\ProposalController as AdminProposalController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
@@ -89,6 +90,13 @@ Route::middleware(['auth', 'role:admin|corretor|financeiro|captador|compliance']
         Route::resource('properties', AdminPropertyController::class)->except(['show']);
         Route::get('properties/{property}/matches', [AdminPropertyController::class, 'matches'])->name('properties.matches');
         Route::delete('property-images/{image}', [AdminPropertyImageController::class, 'destroy'])->name('property-images.destroy');
+
+        // Dossiê de Segurança (selo "Imóvel Verificado")
+        Route::get('properties/{property}/dossie', [AdminPropertyDossierController::class, 'show'])->name('properties.dossier.show');
+        Route::post('properties/{property}/dossie/approve', [AdminPropertyDossierController::class, 'approve'])->name('properties.dossier.approve');
+        Route::post('properties/{property}/dossie/reject', [AdminPropertyDossierController::class, 'reject'])->name('properties.dossier.reject');
+        Route::patch('dossier-items/{item}', [AdminPropertyDossierController::class, 'updateItem'])->name('dossier-items.update');
+        Route::post('dossier-items/{item}/documents', [AdminPropertyDossierController::class, 'storeDocument'])->name('dossier-items.documents.store');
         Route::post('property-images/{image}/cover', [AdminPropertyImageController::class, 'setCover'])->name('property-images.cover');
 
         // Captação (listing agreements)

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Document;
+use App\Models\DossierItem;
 use App\Models\Lead;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,6 +55,12 @@ class DocumentController extends Controller
 
         if ($documentable instanceof Lead) {
             $this->authorize('view', $documentable);
+
+            return;
+        }
+
+        if ($documentable instanceof DossierItem) {
+            $this->authorize('manageItems', $documentable->dossier);
 
             return;
         }

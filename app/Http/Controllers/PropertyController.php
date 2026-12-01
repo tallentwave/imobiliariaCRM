@@ -31,6 +31,7 @@ class PropertyController extends Controller
     public function show(Property $property)
     {
         abort_if(in_array($property->status, ['inativo']), 404);
+        abort_if(in_array($property->status, ['disponivel', 'reservado']) && ! $property->isVerified(), 404);
 
         $property->increment('views_count');
         $property->load(['images', 'features', 'agent']);

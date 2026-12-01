@@ -39,6 +39,8 @@ class ListingAgreementController extends Controller
     {
         $data = $this->validated($request);
 
+        $this->assertCanActivate($data);
+
         $agreement = ListingAgreement::create($data);
 
         $this->syncOwner($request, $agreement->property_id);
@@ -57,6 +59,8 @@ class ListingAgreementController extends Controller
     public function update(Request $request, ListingAgreement $listing)
     {
         $data = $this->validated($request);
+
+        $this->assertCanActivate($data);
 
         $listing->update($data);
 
@@ -83,6 +87,22 @@ class ListingAgreementController extends Controller
             'commission_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'status' => ['required', 'in:PROSPECT,CONTACTED,MEETING,VALUATION,PROPOSAL,CONTRACT,ONBOARDING,ACTIVE,EXPIRED,CANCELLED'],
         ]);
+    }
+
+    private function assertCanActivate(array $data): void
+    {
+        if (($data['status'] ?? null) !== 'ACTIVE') {
+            return;
+        }
+
+        $property = Property::find($data['property_id']);
+        $dossier = $property?->dossier;
+
+        if (! ($dossier && $dossier->isApprovedAndValid())) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'status' => 'A captação só pode ficar Ativa com o Dossiê de Segurança do imóvel aprovado e dentro da validade.',
+            ]);
+        }
     }
 
     private function syncOwner(Request $request, int $propertyId): void

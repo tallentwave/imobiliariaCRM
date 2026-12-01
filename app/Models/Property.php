@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -21,6 +22,7 @@ class Property extends Model
         'featured' => 'boolean',
         'show_exact_address' => 'boolean',
         'published_at' => 'datetime',
+        'verified_until' => 'date',
         'price' => 'decimal:2',
         'condo_fee' => 'decimal:2',
         'iptu' => 'decimal:2',
@@ -155,9 +157,21 @@ class Property extends Model
         return $this->morphMany(Document::class, 'documentable');
     }
 
+    public function dossier(): HasOne
+    {
+        return $this->hasOne(PropertyDossier::class);
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verified_until && $this->verified_until->toDateString() >= now()->toDateString();
+    }
+
     public function scopePublished($query)
     {
-        return $query->whereIn('status', ['disponivel', 'reservado']);
+        return $query->whereIn('status', ['disponivel', 'reservado'])
+            ->whereNotNull('verified_until')
+            ->where('verified_until', '>=', now()->toDateString());
     }
 
     public function scopeFeatured($query)

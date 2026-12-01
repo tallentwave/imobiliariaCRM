@@ -45,9 +45,8 @@ class ExportController extends Controller implements HasMiddleware
 
     private function exportableProperties()
     {
-        return Property::query()
+        return Property::published()
             ->whereIn('purpose', ['venda', 'aluguel'])
-            ->whereIn('status', ['disponivel', 'reservado'])
             ->with(['images', 'features', 'agent'])
             ->orderBy('id')
             ->get();
