@@ -17,7 +17,7 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse($opportunities as $opportunity)
                     <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-3 font-semibold text-slate-800">{{ $opportunity->contact->displayName() }}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-800">{{ $opportunity->contact?->displayName() ?? 'Contato removido' }}</td>
                         <td class="px-4 py-3 text-slate-600">{{ $opportunity->purposeLabel() }}</td>
                         <td class="px-4 py-3 text-slate-600">
                             @if($opportunity->budget_min || $opportunity->budget_max)

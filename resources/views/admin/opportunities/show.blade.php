@@ -6,9 +6,11 @@
             <div class="bg-white rounded-2xl border border-slate-100 p-6">
                 <div class="flex items-start justify-between">
                     <div>
-                        <h1 class="text-xl font-bold text-slate-900">{{ $opportunity->contact->displayName() }}</h1>
+                        <h1 class="text-xl font-bold text-slate-900">{{ $opportunity->contact?->displayName() ?? 'Contato removido' }}</h1>
                         <p class="text-sm text-slate-500 mt-1">{{ $opportunity->purposeLabel() }} · Responsável: {{ $opportunity->assignedUser?->name ?? '—' }}</p>
-                        <a href="{{ route('admin.contacts.show', $opportunity->contact) }}" class="text-xs font-semibold text-brand-700">Ver ficha do contato →</a>
+                        @if($opportunity->contact)
+                            <a href="{{ route('admin.contacts.show', $opportunity->contact) }}" class="text-xs font-semibold text-brand-700">Ver ficha do contato →</a>
+                        @endif
                     </div>
                     <span class="text-xs font-semibold rounded-full px-3 py-1 bg-brand-50 text-brand-700">{{ $opportunity->statusLabel() }}</span>
                 </div>
