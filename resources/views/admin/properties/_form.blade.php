@@ -102,17 +102,18 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="text-xs font-semibold text-slate-500">CEP</label>
-                    <input type="text" name="zipcode" value="{{ old('zipcode', $property->zipcode ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" id="property-zipcode" name="zipcode" maxlength="9" value="{{ old('zipcode', $property->zipcode ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm" placeholder="00000-000">
+                    <p id="property-cep-status" class="text-[11px] text-slate-400 mt-1"></p>
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-slate-500">Cidade</label>
-                    <input type="text" name="city" value="{{ old('city', $property->city ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" id="property-city" name="city" value="{{ old('city', $property->city ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="text-xs font-semibold text-slate-500">Endereço</label>
-                    <input type="text" name="address" value="{{ old('address', $property->address ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" id="property-address" name="address" value="{{ old('address', $property->address ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-slate-500">Número</label>
@@ -122,11 +123,11 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="text-xs font-semibold text-slate-500">Bairro</label>
-                    <input type="text" name="neighborhood" value="{{ old('neighborhood', $property->neighborhood ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" id="property-neighborhood" name="neighborhood" value="{{ old('neighborhood', $property->neighborhood ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-slate-500">Estado (UF)</label>
-                    <input type="text" name="state" maxlength="2" value="{{ old('state', $property->state ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
+                    <input type="text" id="property-state" name="state" maxlength="2" value="{{ old('state', $property->state ?? '') }}" class="mt-1 w-full rounded-lg border-slate-200 text-sm">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-4">
@@ -205,3 +206,63 @@
         </button>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    (function () {
+        const zipcodeInput = document.getElementById('property-zipcode');
+        if (! zipcodeInput) return;
+
+        const statusEl = document.getElementById('property-cep-status');
+        const addressInput = document.getElementById('property-address');
+        const neighborhoodInput = document.getElementById('property-neighborhood');
+        const cityInput = document.getElementById('property-city');
+        const stateInput = document.getElementById('property-state');
+
+        function setStatus(message) {
+            if (statusEl) statusEl.textContent = message;
+        }
+
+        async function lookupCep(rawCep) {
+            const cep = rawCep.replace(/\D/g, '');
+            if (cep.length !== 8) return;
+
+            setStatus('Buscando endereço...');
+
+            try {
+                const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const data = await response.json();
+
+                if (data.erro) {
+                    setStatus('CEP não encontrado.');
+                    return;
+                }
+
+                if (addressInput) addressInput.value = data.logradouro || addressInput.value;
+                if (neighborhoodInput) neighborhoodInput.value = data.bairro || neighborhoodInput.value;
+                if (cityInput) cityInput.value = data.localidade || cityInput.value;
+                if (stateInput) stateInput.value = data.uf || stateInput.value;
+
+                setStatus('Endereço preenchido automaticamente — confira o número.');
+            } catch (e) {
+                setStatus('Não foi possível buscar o CEP agora (verifique sua conexão).');
+            }
+        }
+
+        zipcodeInput.addEventListener('input', function () {
+            const digits = this.value.replace(/\D/g, '').slice(0, 8);
+            this.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+
+            if (digits.length === 8) {
+                lookupCep(digits);
+            } else {
+                setStatus('');
+            }
+        });
+
+        zipcodeInput.addEventListener('blur', function () {
+            lookupCep(this.value);
+        });
+    })();
+</script>
+@endpush
