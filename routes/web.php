@@ -119,6 +119,7 @@ Route::middleware(['auth', 'role:admin|corretor|financeiro|captador|compliance']
         // Imóveis
         Route::resource('properties', AdminPropertyController::class)->except(['show']);
         Route::get('properties/{property}/matches', [AdminPropertyController::class, 'matches'])->name('properties.matches');
+        Route::get('geocode', [AdminPropertyController::class, 'geocode'])->name('geocode');
         Route::delete('property-images/{image}', [AdminPropertyImageController::class, 'destroy'])->name('property-images.destroy');
 
         // Dossiê de Segurança (selo "Imóvel Verificado")

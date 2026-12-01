@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\MatchService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class PropertyController extends Controller
 {
@@ -20,6 +22,48 @@ class PropertyController extends Controller
         $matches = $matchService->topMatchesForProperty($property, 10);
 
         return view('admin.properties.matches', compact('property', 'matches'));
+    }
+
+    /**
+     * Geocodifica um endereço via Nominatim (OpenStreetMap) no servidor — o
+     * endpoint público deles não libera CORS pro navegador chamar direto, por
+     * isso o front-end passa por aqui em vez de chamar a API de fora.
+     */
+    public function geocode(Request $request)
+    {
+        $this->authorize('create', Property::class);
+
+        $query = trim((string) $request->query('q', ''));
+
+        if ($query === '') {
+            return response()->json(['error' => 'Endereço vazio.'], 422);
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'User-Agent' => config('app.name').' (contato via '.(config('app.url')).')',
+            ])->get('https://nominatim.openstreetmap.org/search', [
+                'format' => 'json',
+                'limit' => 1,
+                'countrycodes' => 'br',
+                'q' => $query,
+            ]);
+
+            $results = $response->json();
+
+            if (! $response->successful() || empty($results)) {
+                return response()->json(['error' => 'Endereço não encontrado.'], 404);
+            }
+
+            return response()->json([
+                'lat' => (float) $results[0]['lat'],
+                'lon' => (float) $results[0]['lon'],
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Falha ao geocodificar endereço "'.$query.'": '.$e->getMessage());
+
+            return response()->json(['error' => 'Não foi possível buscar as coordenadas agora.'], 503);
+        }
     }
 
     public function index(Request $request)

@@ -248,17 +248,17 @@
             setGeocodeStatus('Localizando coordenadas no mapa...');
 
             try {
-                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(query)}`;
-                const response = await fetch(url);
-                const results = await response.json();
+                const url = `{{ route('admin.geocode') }}?q=${encodeURIComponent(query)}`;
+                const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                const data = await response.json();
 
-                if (! results.length) {
-                    setGeocodeStatus('Não encontramos coordenadas exatas para esse endereço — preencha manualmente se precisar.');
+                if (! response.ok || data.error) {
+                    setGeocodeStatus(data.error || 'Não encontramos coordenadas exatas para esse endereço — preencha manualmente se precisar.');
                     return;
                 }
 
-                latitudeInput.value = parseFloat(results[0].lat).toFixed(7);
-                longitudeInput.value = parseFloat(results[0].lon).toFixed(7);
+                latitudeInput.value = data.lat.toFixed(7);
+                longitudeInput.value = data.lon.toFixed(7);
                 setGeocodeStatus('Latitude/longitude preenchidas a partir do endereço.');
             } catch (e) {
                 setGeocodeStatus('Não foi possível buscar as coordenadas agora (verifique sua conexão).');
